@@ -1,0 +1,11 @@
+@base = http://localhost:5050
+GET {{base}}/api/status
+
+###
+GET {{base}}/api/products
+
+###
+GET {{base}}/api/categories
+
+###
+GET {{base}}/openapi/v1.json

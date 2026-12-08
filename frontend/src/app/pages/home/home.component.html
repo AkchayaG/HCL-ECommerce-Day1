@@ -1,0 +1,16 @@
+<section class="hero">
+  <div><p class="eyebrow">FULL STACK / FOUNDATION</p><h1>{{ title }}</h1>
+  <p>Angular, ASP.NET Core and SQL Server working together in one simple e-commerce application.</p>
+  <a class="button" routerLink="/products">Explore products <span aria-hidden="true">→</span></a></div>
+  <div class="hero-art" aria-hidden="true"><span class="art-label">CONNECTED COMMERCE</span><div class="art-box">S</div><span>01 / SHOPBASE</span></div>
+</section>
+<section class="section"><div class="section-head"><div><p class="eyebrow">LIVE CONNECTION</p><h2>System status</h2></div><button class="button secondary" (click)="refresh()" [disabled]="loading()">{{ loading() ? 'Checking…' : 'Refresh status' }}</button></div>
+<div class="status-grid">
+  <article class="panel"><p>Angular frontend</p><strong class="good">Running</strong><small>Standalone components</small></article>
+  <article class="panel"><p>.NET Web API</p><strong [class.good]="!!status()">{{ loading() ? 'Checking…' : (status()?.api ?? 'Unavailable') }}</strong><small>localhost:5050</small></article>
+  <article class="panel"><p>SQL Server</p><strong [class.good]="status()?.connected">{{ loading() ? 'Checking…' : (status()?.database ?? 'Not verified') }}</strong><small>Entity Framework Core</small></article>
+</div>
+@if(error()){<p class="notice" role="alert">{{error()}}</p>}
+@if(status() && !status()?.connected){<p class="notice" role="alert">API is running. Check your SQL Server connection and apply the migration.</p>}
+</section>
+<section class="panel binding"><div><p class="eyebrow">ANGULAR PRACTICE</p><h2>Data binding demo</h2><p>Enter your name to see two-way binding in action.</p></div><div><label for="visitor">Your name</label><input id="visitor" [(ngModel)]="visitorName" placeholder="Enter your name"><p>Hello, {{ visitorName || 'shopper' }}!</p></div></section>

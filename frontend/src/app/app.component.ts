@@ -1,0 +1,20 @@
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+@Component({
+  selector: 'app-root', standalone: true,
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  template: `
+    <header class="topbar"><div class="nav-shell">
+      <a class="brand" routerLink="/"><span class="brand-mark">S</span> ShopBase</a>
+      <nav aria-label="Main navigation">
+        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Home</a>
+        <a routerLink="/products" routerLinkActive="active">Products</a>
+        <a routerLink="/about" routerLinkActive="active">About</a>
+      </nav><span class="revision">DAY 01 / HCL</span>
+    </div></header>
+    <main class="shell"><router-outlet /></main>
+    <footer class="shell footer">ShopBase · .NET Full Stack Revision · 06 December 2026</footer>
+  `
+})
+export class AppComponent {}
