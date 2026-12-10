@@ -1,8 +1,11 @@
 using ECommerce.API.Data;
 using ECommerce.API.Services;
 using Microsoft.EntityFrameworkCore;
-
+using ECommerce.API.Repositories;
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
+
+builder.Services.AddScoped<CatalogManagementService>();
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<AppDbContext>(options =>
