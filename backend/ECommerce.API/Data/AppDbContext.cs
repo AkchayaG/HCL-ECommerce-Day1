@@ -10,6 +10,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<ShopOrder> Orders => Set<ShopOrder>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Payment> Payments => Set<Payment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,6 +44,79 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         .WithMany()
         .HasForeignKey(c => c.UserId)
         .OnDelete(DeleteBehavior.Cascade);
+});
+modelBuilder.Entity<ShopOrder>(entity =>
+{
+    entity.HasKey(o => o.Id);
+
+    entity.Property(o => o.Address)
+        .IsRequired().HasMaxLength(500);
+
+    entity.Property(o => o.Phone)
+        .IsRequired().HasMaxLength(20);
+
+    entity.Property(o => o.Notes)
+        .HasMaxLength(500);
+
+    entity.Property(o => o.Status)
+        .IsRequired().HasMaxLength(30);
+
+    entity.Property(o => o.TotalAmount)
+        .HasPrecision(28, 2);
+
+    entity.HasOne(o => o.User)
+        .WithMany()
+        .HasForeignKey(o => o.UserId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasIndex(o => new { o.UserId, o.OrderDate });
+
+    entity.ToTable("Orders", table =>
+        table.HasCheckConstraint(
+            "CK_Orders_Total", "[TotalAmount] >= 0"));
+});
+
+modelBuilder.Entity<OrderItem>(entity =>
+{
+    entity.HasKey(i => i.Id);
+
+    entity.Property(i => i.ProductName)
+        .IsRequired().HasMaxLength(150);
+
+    entity.Property(i => i.Price)
+        .HasPrecision(12, 2);
+
+    entity.HasOne(i => i.Order)
+        .WithMany(o => o.Items)
+        .HasForeignKey(i => i.OrderId);
+
+    entity.HasOne(i => i.Product)
+        .WithMany()
+        .HasForeignKey(i => i.ProductId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    entity.ToTable("OrderItems", table =>
+        table.HasCheckConstraint(
+            "CK_OrderItems_Valid",
+            "[Quantity] > 0 AND [Price] >= 0"));
+});
+
+modelBuilder.Entity<Payment>(entity =>
+{
+    entity.HasKey(p => p.Id);
+
+    entity.Property(p => p.Amount)
+        .HasPrecision(28, 2);
+
+    entity.Property(p => p.Method)
+        .IsRequired().HasMaxLength(30);
+
+    entity.Property(p => p.Status)
+        .IsRequired().HasMaxLength(30);
+
+    entity.HasOne(p => p.Order)
+        .WithOne(o => o.Payment)
+        .HasForeignKey<Payment>(p => p.OrderId);
 });
 modelBuilder.Entity<CartItem>(entity =>
 {

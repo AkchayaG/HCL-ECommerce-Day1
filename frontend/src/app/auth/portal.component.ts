@@ -21,6 +21,7 @@ import { AuthService } from './auth.service';
         <a class="button" routerLink="/admin/products">
           Manage Products
         </a>
+        <a class="button" routerLink="/customer/checkout"> My Orders</a>
 
         <a class="button" routerLink="/admin/categories">
           Manage Categories

@@ -2,6 +2,8 @@ using ECommerce.API.DTOs;
 using ECommerce.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 
 namespace ECommerce.API.Controllers;
 
@@ -160,13 +162,25 @@ public class CatalogManagementController(
         }
     }
 
-    [HttpDelete("products/{id:int}")]
-    public async Task<IActionResult> DeleteProduct(
-        int id, CancellationToken ct)
+[HttpDelete("products/{id:int}")]
+public async Task<IActionResult> DeleteProduct(
+    int id, CancellationToken ct)
+{
+    try
     {
         if (!await service.DeleteProduct(id, ct))
             return NotFound();
 
         return NoContent();
     }
+    catch (DbUpdateException ex)
+        when (ex.InnerException is SqlException sql &&
+              sql.Number == 547)
+    {
+        return Conflict(new
+        {
+            message = "Product is referenced by an existing record."
+        });
+    }
+}
 }
