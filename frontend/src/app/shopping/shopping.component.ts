@@ -1,6 +1,8 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AsyncPipe, CurrencyPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+
 import {
   Observable,
   Subject,
@@ -17,7 +19,12 @@ import { ShoppingService } from './shopping.service';
 @Component({
   selector: 'app-shopping',
   standalone: true,
-  imports: [FormsModule, AsyncPipe, CurrencyPipe],
+  imports: [
+    FormsModule,
+    AsyncPipe,
+    CurrencyPipe,
+    RouterLink
+  ],
   providers: [ShoppingService],
 
   template: `
@@ -142,9 +149,11 @@ import { ShoppingService } from './shopping.service';
                 </tr>
 
               } @empty {
+
                 <tr>
                   <td colspan="5">No products found.</td>
                 </tr>
+
               }
 
             </tbody>
@@ -255,6 +264,15 @@ import { ShoppingService } from './shopping.service';
           {{ cart.totalAmount | currency:'INR' }}
         </h2>
 
+        @if (cart.items.length > 0 && !busy()) {
+
+          <a class="button"
+             routerLink="/customer/checkout">
+            Proceed to Checkout
+          </a>
+
+        }
+
       }
 
     </section>
@@ -296,6 +314,7 @@ export class ShoppingComponent implements OnInit {
         this.maxPrice
       ).pipe(
         catchError(() => {
+
           this.message.set('Unable to load products');
 
           return of({
@@ -305,6 +324,7 @@ export class ShoppingComponent implements OnInit {
             pageSize: 2,
             totalPages: 0
           });
+
         })
       )
     )
@@ -358,6 +378,7 @@ export class ShoppingComponent implements OnInit {
 
       error: () =>
         this.message.set('Unable to load cart')
+
     });
   }
 
@@ -376,13 +397,16 @@ export class ShoppingComponent implements OnInit {
     ).subscribe({
 
       next: cart => {
+
         this.shopping.setCart(cart);
         this.message.set(successMessage);
+
       },
 
       error: err => this.message.set(
         err.error?.message || 'Cart operation failed'
       )
+
     });
   }
 

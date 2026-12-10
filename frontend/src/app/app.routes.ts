@@ -82,9 +82,15 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./shopping/shopping.component')
         .then(m => m.ShoppingComponent)
+  },
+  {
+      path: 'checkout',
+      loadComponent: () =>
+        import('./orders/checkout.component')
+          .then(m => m.CheckoutComponent)
   }
 ]
-  },
+},
 
   {
     path: 'manage-products',
