@@ -13,7 +13,10 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
         <a routerLink="/about" routerLinkActive="active">About</a>
         <a routerLink="/manage-products" routerLinkActive="active"> Manage Products</a>
         <a routerLink="/manage-categories"routerLinkActive="active">Categories</a>
-      </nav><span class="revision">DAY 01 / HCL</span>
+        <a routerLink="/login" routerLinkActive="active"> Login</a>
+        <a routerLink="/register" routerLinkActive="active">Register</a>
+       </nav><span class="revision">DAY 01 / HCL</span>
+
     </div></header>
     <main class="shell"><router-outlet /></main>
     <footer class="shell footer">ShopBase · .NET Full Stack Revision · 06 December 2026</footer>
