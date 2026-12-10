@@ -76,12 +76,14 @@ export const routes: Routes = [
       import('./auth/portal.component')
         .then(m => m.PortalComponent),
 
-    children: [
-      {
-        path: 'products',
-        component: ProductsComponent
-      }
-    ]
+   children: [
+  {
+    path: 'products',
+    loadComponent: () =>
+      import('./shopping/shopping.component')
+        .then(m => m.ShoppingComponent)
+  }
+]
   },
 
   {

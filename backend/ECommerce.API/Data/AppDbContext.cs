@@ -8,6 +8,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -29,6 +31,43 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(u => u.Role).IsRequired().HasMaxLength(20);
             entity.ToTable("Users", table =>table.HasCheckConstraint("CK_Users_Role","[Role] IN ('Admin', 'Customer')"));
         });
+        modelBuilder.Entity<Cart>(entity =>
+{
+    entity.HasKey(c => c.Id);
+
+    entity.HasIndex(c => c.UserId).IsUnique();
+
+    entity.HasOne(c => c.User)
+        .WithMany()
+        .HasForeignKey(c => c.UserId)
+        .OnDelete(DeleteBehavior.Cascade);
+});
+modelBuilder.Entity<CartItem>(entity =>
+{
+    entity.HasKey(i => i.Id);
+
+    entity.HasIndex(i => new
+    {
+        i.CartId,
+        i.ProductId
+    }).IsUnique();
+
+    entity.HasOne(i => i.Cart)
+        .WithMany(c => c.Items)
+        .HasForeignKey(i => i.CartId);
+
+    entity.HasOne(i => i.Product)
+        .WithMany()
+        .HasForeignKey(i => i.ProductId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    entity.ToTable("CartItems", table =>
+    {
+        table.HasCheckConstraint(
+            "CK_CartItems_Quantity",
+            "[Quantity] > 0");
+    });
+});
         modelBuilder.Entity<Product>(entity =>
         {
             entity.ToTable("Products", table =>
