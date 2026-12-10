@@ -1,17 +1,21 @@
 using ECommerce.API.DTOs;
 using ECommerce.API.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerce.API.Controllers;
 
 [ApiController]
 [Route("api")]
+[Authorize(Roles = "Admin")]
+
 public class CatalogManagementController(
     CatalogManagementService service) : ControllerBase
 {
     // CATEGORY CRUD
 
     [HttpGet("categories/{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetCategory(
         int id, CancellationToken ct)
     {
@@ -92,6 +96,7 @@ public class CatalogManagementController(
     // PRODUCT CRUD
 
     [HttpGet("products/{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetProduct(
         int id, CancellationToken ct)
     {
