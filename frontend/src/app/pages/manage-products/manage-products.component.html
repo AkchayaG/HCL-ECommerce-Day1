@@ -1,0 +1,139 @@
+<section class="page-heading">
+  <p class="eyebrow">DAY 02 / PRODUCT CRUD</p>
+  <h1>Manage Products</h1>
+  <p>Add, view, update and delete products.</p>
+</section>
+
+<section class="panel management">
+
+  <h2>{{ editId === null ? 'Add Product' : 'Edit Product' }}</h2>
+
+  <form #productForm="ngForm"
+        (ngSubmit)="saveProduct()">
+
+    <label>Product Name</label>
+    <input type="text"
+           name="name"
+           [(ngModel)]="form.name"
+           maxlength="150"
+           required>
+
+    <label>Price</label>
+    <input type="number"
+           name="price"
+           [(ngModel)]="form.price"
+           min="0"
+           max="9999999999.99"
+           step="0.01"
+           required>
+
+    <label>Stock</label>
+    <input type="number"
+           name="stock"
+           [(ngModel)]="form.stock"
+           min="0"
+           step="1"
+           required>
+
+    <label>Category</label>
+
+    <select name="categoryId"
+            [(ngModel)]="form.categoryId"
+            required>
+
+      <option [ngValue]="0" disabled>
+        Select Category
+      </option>
+
+      @for (category of categories(); track category.id) {
+
+        <option [ngValue]="category.id">
+          {{ category.name }}
+        </option>
+
+      }
+
+    </select>
+
+    <button class="button"
+            type="submit"
+            [disabled]="productForm.invalid || form.categoryId === 0 || busy()">
+
+      {{ editId === null ? 'Add Product' : 'Update Product' }}
+
+    </button>
+
+    <button class="button secondary"
+            type="button"
+            (click)="resetForm()">
+
+      Cancel
+
+    </button>
+
+  </form>
+
+  <app-feedback [message]="message()"></app-feedback>
+
+</section>
+
+<section class="panel management section">
+
+  <h2>Product List</h2>
+
+  <div class="table-scroll">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Category</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (product of products(); track product.id) {
+
+          <tr>
+
+            <td>{{ product.id }}</td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.price | currency:'INR' }}</td>
+            <td [appStock]="product.stock">
+                {{ product.stock }} - {{ product.stock | stockStatus }}
+            </td>
+            <td>{{ product.categoryName }}</td>
+
+            <td>
+
+              <button class="edit-btn"
+                      (click)="editProduct(product)">
+                Edit
+              </button>
+
+              <button class="delete-btn"
+                      (click)="deleteProduct(product.id)">
+                Delete
+              </button>
+
+            </td>
+
+          </tr>
+
+        } @empty {
+          <tr><td colspan="6">No products available.</td></tr>
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</section>

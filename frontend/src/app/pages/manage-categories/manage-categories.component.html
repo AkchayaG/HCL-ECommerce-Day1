@@ -1,0 +1,100 @@
+<section class="page-heading">
+
+  <p class="eyebrow">DAY 02 / CATEGORY CRUD</p>
+
+  <h1>Manage Categories</h1>
+
+  <p>Add, view, update and delete categories.</p>
+
+</section>
+
+<section class="panel management">
+
+  <h2>{{ editId === null ? 'Add Category' : 'Edit Category' }}</h2>
+
+  <form #categoryForm="ngForm"
+        (ngSubmit)="saveCategory()">
+
+    <label>Category Name</label>
+
+    <input type="text"
+           name="name"
+           [(ngModel)]="name"
+           placeholder="Enter category name"
+           maxlength="100"
+           required>
+
+    <button class="button"
+            type="submit"
+            [disabled]="categoryForm.invalid || busy()">
+
+      {{ editId === null ? 'Add Category' : 'Update Category' }}
+
+    </button>
+
+    <button class="button secondary"
+            type="button"
+            (click)="resetForm()">
+      Cancel
+    </button>
+
+  </form>
+
+  @if (message()) {
+    <p class="notice" role="status">{{ message() }}</p>
+  }
+
+</section>
+
+<section class="panel management section">
+
+  <h2>Category List</h2>
+
+  <div class="table-scroll">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category Name</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (category of categories(); track category.id) {
+
+          <tr>
+
+            <td>{{ category.id }}</td>
+            <td>{{ category.name }}</td>
+
+            <td>
+
+              <button class="edit-btn"
+                      (click)="editCategory(category)">
+                Edit
+              </button>
+
+              <button class="delete-btn"
+                      (click)="deleteCategory(category.id)">
+                Delete
+              </button>
+
+            </td>
+
+          </tr>
+
+        } @empty {
+          <tr><td colspan="3">No categories available.</td></tr>
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</section>
