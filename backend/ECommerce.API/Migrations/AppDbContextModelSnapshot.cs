@@ -143,6 +143,44 @@ namespace ECommerce.API.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ECommerce.API.Models.Inventory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CurrentStock")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PreviousStock")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuantityChanged")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId", "UpdatedAt");
+
+                    b.ToTable("Inventory", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Inventory_Stock", "[PreviousStock] >= 0 AND [CurrentStock] >= 0 AND [QuantityChanged] <> 0 AND CAST([PreviousStock] AS bigint) + [QuantityChanged] = [CurrentStock]");
+                        });
+                });
+
             modelBuilder.Entity("ECommerce.API.Models.OrderItem", b =>
                 {
                     b.Property<int>("Id")
@@ -349,6 +387,17 @@ namespace ECommerce.API.Migrations
                         .IsRequired();
 
                     b.Navigation("Cart");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("ECommerce.API.Models.Inventory", b =>
+                {
+                    b.HasOne("ECommerce.API.Models.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Product");
                 });

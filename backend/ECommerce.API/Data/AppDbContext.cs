@@ -9,6 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Product> Products => Set<Product>();
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<Inventory> Inventories => Set<Inventory>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<ShopOrder> Orders => Set<ShopOrder>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
@@ -142,6 +143,36 @@ modelBuilder.Entity<CartItem>(entity =>
         table.HasCheckConstraint(
             "CK_CartItems_Quantity",
             "[Quantity] > 0");
+    });
+});
+modelBuilder.Entity<Inventory>(entity =>
+{
+    entity.HasKey(i => i.Id);
+
+    entity.Property(i => i.Reason)
+        .IsRequired()
+        .HasMaxLength(200);
+
+    entity.HasOne(i => i.Product)
+        .WithMany()
+        .HasForeignKey(i => i.ProductId)
+        .OnDelete(DeleteBehavior.Restrict);
+
+    entity.HasIndex(i => new
+    {
+        i.ProductId,
+        i.UpdatedAt
+    });
+
+    entity.ToTable("Inventory", table =>
+    {
+        table.HasCheckConstraint(
+            "CK_Inventory_Stock",
+            "[PreviousStock] >= 0 AND " +
+            "[CurrentStock] >= 0 AND " +
+            "[QuantityChanged] <> 0 AND " +
+            "CAST([PreviousStock] AS bigint) + " +
+            "[QuantityChanged] = [CurrentStock]");
     });
 });
         modelBuilder.Entity<Product>(entity =>
